@@ -1,113 +1,126 @@
-# Wiki de Persistual API
+📖 Home (Inicio)
 
-Bienvenido al Wiki oficial de Persistual, la API open-source para gestión de hábitos y rachas. Aquí encontrarás toda la documentación y guías necesarias para empezar, contribuir y mantenerte al día con el proyecto.
+# Persistual API
 
----
+¡Bienvenido a la Wiki de Persistual API!
 
-## 📑 Índice de contenidos
+Esta API open-source en Node.js/TypeScript te permite:
+- 🔐 Gestionar usuarios con JWT (registro, login, refresh).
+- 📊 Crear, listar, actualizar y eliminar hábitos.
+- ✅ Marcar hábitos diariamente y consultar rachas.
+- ⚙️ Contar con tests, lint, CI/CD y docs Swagger.
 
-1. [[Introducción](https://github.com/JoelBuenrostro/persistual-api/wiki/_new#introducci%C3%B3n)](#introducción)
-2. [[Instalación y arranque](https://github.com/JoelBuenrostro/persistual-api/wiki/_new#instalaci%C3%B3n-y-arranque)](#instalación-y-arranque)
-3. [[Arquitectura del proyecto](https://github.com/JoelBuenrostro/persistual-api/wiki/_new#arquitectura-del-proyecto)](#arquitectura-del-proyecto)
-4. [[Autenticación](https://github.com/JoelBuenrostro/persistual-api/wiki/_new#autenticaci%C3%B3n)](#autenticación)
-5. [[Endpoints disponibles](https://github.com/JoelBuenrostro/persistual-api/wiki/_new#endpoints-disponibles)](#endpoints-disponibles)
-
-   * Salud (`GET /healthz`)
-6. [[Contribuir](https://github.com/JoelBuenrostro/persistual-api/wiki/_new#contribuir)](#contribuir)
-7. [[Roadmap](https://github.com/JoelBuenrostro/persistual-api/wiki/_new#roadmap)](#roadmap)
-8. [[Preguntas frecuentes (FAQ)](https://github.com/JoelBuenrostro/persistual-api/wiki/_new#preguntas-frecuentes-faq)](#preguntas-frecuentes-faq)
-
----
-
-### Introducción
-
-Persistual es una API construida en Node.js y TypeScript para permitir el seguimiento de hábitos y cálculo de rachas de forma sencilla y extensible. Se distribuye bajo licencia MIT y está diseñada para integrarse en cualquier frontend o herramienta de monitorización.
+📚 Navegación
+- Instalación y Puesta en marcha
+- Autenticación
+- Endpoints de Hábitos
+- Tests y CI-CD
+- Cómo Contribuir
 
 ---
 
-### Instalación y arranque
+⚙️ Instalación y Puesta en marcha
 
-1. Clona el repositorio:
-
-   ```bash
-   git clone https://github.com/JoelBuenrostro/persistual-api.git
+1. Clona el repositorio  
+   git clone https://github.com/JoelBuenrostro/persistual-api.git  
    cd persistual-api
-   ```
-2. Instala dependencias:
 
-   ```bash
+2. Instala dependencias  
    npm install
-   ```
-3. Arranca en modo desarrollo:
 
-   ```bash
-   npm run dev
-   ```
-4. Verifica endpoint de salud:
+3. Variables de entorno  
+   Duplica .env.example → .env  
+   Rellena:
+   JWT_SECRET=tu_secreto_jwt  
+   REFRESH_TOKEN_SECRET=tu_secreto_refresh  
+   ACCESS_TOKEN_TTL=15m  
+   REFRESH_TOKEN_TTL=7d
 
-   ```bash
-   curl -i http://localhost:3000/healthz
-   ```
+4. Arranca en modo desarrollo  
+   npm run dev  
+   Se levanta en http://localhost:3000.
 
----
-
-### Arquitectura del proyecto
-
-* **`src/`**: Código fuente organizado en capas
-
-  * `controllers/`, `services/`, `repositories/`, `models/`, `middlewares/`, `utils/`
-* **`tests/`**: Pruebas unitarias e integración con Jest + Supertest
-* **`.github/`**: Plantillas de Issues, PRs y workflows de Actions
-* Configuración: `tsconfig.json`, `.eslintrc.js`, `jest.config.js`
+5. Comandos útiles  
+   npm run lint   # chequea estilo  
+   npm run format # aplica prettier  
+   npm run test   # ejecuta Jest con coverage  
 
 ---
 
-### Autenticación
+🔐 Autenticación
 
-En progreso: en los próximos sprints se implementarán los endpoints de registro (`POST /api/auth/register`), login (`POST /api/auth/login`) y refresh token (`POST /api/auth/refresh`).
+Persistual usa JWT para proteger los endpoints.
 
----
+Endpoints:
+- POST /api/auth/register  
+- POST /api/auth/login  
+- POST /api/auth/refresh  
 
-### Endpoints disponibles
+Flujo:
+1. Registro → devuelve id + email.  
+2. Login → recibe accessToken (15m) y refreshToken (7d).  
+3. Para /api/habits, incluye header Authorization: Bearer <accessToken>.  
+4. Refresh cuando expire el access:
+   { "refreshToken": "<refreshToken>" } → nuevo accessToken.
 
-* **`GET /healthz`**: Comprueba que la API está en funcionamiento. Responde `200 OK`.
-
-> *Próximos endpoints*: `/api/auth/*`, `/api/habits/*`
-
----
-
-### Contribuir
-
-Sigue los pasos en [[CONTRIBUTING.md](https://github.com/JoelBuenrostro/persistual-api/blob/main/CONTRIBUTING.md)](https://github.com/JoelBuenrostro/persistual-api/blob/main/CONTRIBUTING.md) para:
-
-* Reportar bugs
-* Proponer mejoras
-* Enviar pull requests
-
-No olvides revisar el [[Code of Conduct](https://github.com/JoelBuenrostro/persistual-api/blob/main/CODE_OF_CONDUCT.md)](https://github.com/JoelBuenrostro/persistual-api/blob/main/CODE_OF_CONDUCT.md).
+Errores comunes:
+- 400 → validación (email/contraseña)  
+- 401 → credenciales inválidas o token expirado  
 
 ---
 
-### Roadmap
+📝 Endpoints de Hábitos
 
-* **Sprint 1 (0.1.0)**: Scaffold, health endpoint, CI/CD, tests básicos
-* **Sprint 2 (0.2.0)**: Endpoints de autenticación y gestión de usuarios
-* **Sprint 3 (0.3.0)**: CRUD de hábitos y marcado de rachas
-* **Sprint 4 (1.0.0)**: Estadísticas, documentación OpenAPI y release estable
+Todos requieren JWT en header.
+
+Método   | Ruta                         | Descripción
+-------- | ---------------------------- | -------------------------------------
+POST     | /api/habits                  | Crea un hábito
+GET      | /api/habits                  | Lista hábitos del usuario
+PUT      | /api/habits/:habitId         | Actualiza nombre/descr.
+DELETE   | /api/habits/:habitId         | Elimina hábito
+POST     | /api/habits/:habitId/check   | Marca hábito hoy y devuelve racha
+GET      | /api/habits/:habitId/streak  | Consulta racha actual
+
+Ejemplo: Crear hábito  
+POST /api/habits  
+Authorization: Bearer <token>  
+Content-Type: application/json  
+
+{
+  "name": "leer diario",
+  "description": "30 min al día"
+}
+
+Respuesta 201:
+{
+  "id": "uuid",
+  "userId": "uuid_usuario",
+  "name": "leer diario",
+  "description": "30 min al día",
+  "createdAt": "2025-06-XXT…Z"
+}
 
 ---
 
-### Preguntas frecuentes (FAQ)
+✅ Tests y CI-CD
 
-**Q1: ¿Cómo reporto un error?**
-R: Abre un *bug report* usando la plantilla en `.github/ISSUE_TEMPLATE/bug_report.md`.
+- Jest cubre unidad e integración (npm run test).  
+- ESLint + Prettier (npm run lint, npm run format).  
+- GitHub Actions corre lint y tests en cada PR.  
+- Codecov publica cobertura automáticamente (añadir token en Secrets).
 
-**Q2: ¿Dónde está la documentación de la API?**
-R: Próximamente disponible en GitHub Pages y Swagger UI.
-
-**Q3: ¿Puedo usar Persistual en producción?**
-R: Actualmente está en fase inicial (v0.1.0), úsalo bajo tu propio riesgo y revisa el roadmap para la v1.0.0 estable.
+Asegúrate de que antes de cada PR todo pase en local y en CI.
 
 ---
 
-> Si necesitas más ayuda, únete a la discusión abriendo un issue o contacta a los mantenedores.
+🤝 Cómo Contribuir
+
+1. Lee el Código de Conducta (CODE_OF_CONDUCT.md).  
+2. Revisa la guía en CONTRIBUTING.md.  
+3. Usa las plantillas de Issues y Pull Requests en .github/.  
+4. Crea un branch feature/... o fix/....  
+5. Escribe tests y cumple lint antes de tu PR.  
+6. En tu PR referencia el Issue (ej. “Closes #C07”) y usa Conventional Commits.
+
+¡Gracias por tu apoyo!
